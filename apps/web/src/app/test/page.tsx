@@ -1,18 +1,30 @@
 'use client';
 
 import { env } from '@/lib/env';
+import { z } from 'zod';
+import { apiFetch } from '@/lib/api';
 
-function page() {
+export default async function TestPage() {
+  const TodoSchema = z.object({
+    id: z.number(),
+    title: z.string(),
+    completed: z.boolean(),
+  });
+  const todos = await apiFetch(
+    'https://jsonplaceholder.typicode.com/todos?_limit=5',
+    z.array(TodoSchema),
+  );
   return (
     <div>
       <hr />
-      <h1>env test</h1>
-      <p>App URL: {env.NEXT_PUBLIC_APP_URL}</p>
-      <p>Mode: {env.NODE_ENV}</p>
-      <p>Database: {env.DATABASE_URL ? '✅ set' : '⚪ not set yet'}</p>
-      <p>AI key: {env.OPENAI_API_KEY ? '✅ set' : '⚪ not set yet'}</p>
+      <h1>apiFetch test</h1>
+      <ul>
+        {todos.map((t) => (
+          <li key={t.id}>
+            {t.completed ? '✅' : '⬜'} {t.title}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
-
-export default page;
