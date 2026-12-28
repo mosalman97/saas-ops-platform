@@ -46,6 +46,10 @@ packages/
         user.ts                   — UserSchema, UserRole, InviteUserSchema
 ```
 
+## Screenshots
+
+![Dashboard](docs/screenshots/dashboard-day5.png)
+
 ## Getting Started
 
 ```bash
@@ -59,12 +63,12 @@ npm run dev
 
 ## Scripts
 
-| App | Command | Description |
-|-----|---------|-------------|
-| web | `npm run dev` | Start dev server |
-| web | `npm run build` | Production build |
+| App | Command         | Description             |
+| --- | --------------- | ----------------------- |
+| web | `npm run dev`   | Start dev server        |
+| web | `npm run build` | Production build        |
 | web | `npm run start` | Start production server |
-| web | `npm run lint` | Run ESLint |
+| web | `npm run lint`  | Run ESLint              |
 
 ## Tech Stack
 
