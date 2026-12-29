@@ -17,7 +17,8 @@ const statusStyles: Record<OrderStatus, string> = {
 };
 
 export default function DashboardPage() {
-  const { statusFilter, sortKey, sortAsc, setStatusFilter, toggleSort } = useDashboard();
+  const { statusFilter, sortKey, sortAsc, setStatusFilter, toggleSort } =
+    useDashboard();
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders'],
