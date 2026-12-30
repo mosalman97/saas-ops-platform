@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { Suspense, useMemo, use } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import KpiCard from '@/components/KpiCard';
 import { fetchOrders, type OrderStatus } from '@/lib/mock-orders';
@@ -15,6 +15,38 @@ const statusStyles: Record<OrderStatus, string> = {
     'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
   cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
 };
+
+function KpiSkeleton() {
+  return (
+    <div className="animate-pulse rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-950">
+      <div className="h-3 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <div className="mt-3 h-6 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <div className="mt-2 h-3 w-32 rounded bg-zinc-100 dark:bg-zinc-800/60" />
+    </div>
+  );
+}
+
+function delay(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+// Stable promise refs so Suspense doesn't re-trigger on re-render
+const delayPromises = new Map<number, Promise<void>>();
+function getDelay(ms: number) {
+  if (!delayPromises.has(ms)) delayPromises.set(ms, delay(ms));
+  return delayPromises.get(ms)!;
+}
+
+function DelayedKpi({
+  delayMs,
+  children,
+}: {
+  delayMs: number;
+  children: React.ReactNode;
+}) {
+  use(getDelay(delayMs));
+  return <>{children}</>;
+}
 
 export default function DashboardPage() {
   const { statusFilter, sortKey, sortAsc, setStatusFilter, toggleSort } =
@@ -94,30 +126,46 @@ export default function DashboardPage() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard
-              title="Revenue"
-              value="$2,987"
-              change="+12.5% from last month"
-              trend="up"
-            />
-            <KpiCard
-              title="Orders"
-              value={orders.length}
-              change="+3 from last week"
-              trend="up"
-            />
-            <KpiCard
-              title="Customers"
-              value="1,204"
-              change="+8.1% from last month"
-              trend="up"
-            />
-            <KpiCard
-              title="Cancelled"
-              value={orders.filter((o) => o.status === 'cancelled').length}
-              change="−2 from last week"
-              trend="down"
-            />
+            <Suspense fallback={<KpiSkeleton />}>
+              <DelayedKpi delayMs={10_000}>
+                <KpiCard
+                  title="Revenue"
+                  value="$2,987"
+                  change="+12.5% from last month"
+                  trend="up"
+                />
+              </DelayedKpi>
+            </Suspense>
+            <Suspense fallback={<KpiSkeleton />}>
+              <DelayedKpi delayMs={5_000}>
+                <KpiCard
+                  title="Orders"
+                  value={orders.length}
+                  change="+3 from last week"
+                  trend="up"
+                />
+              </DelayedKpi>
+            </Suspense>
+            <Suspense fallback={<KpiSkeleton />}>
+              <DelayedKpi delayMs={7_000}>
+                <KpiCard
+                  title="Customers"
+                  value="1,204"
+                  change="+8.1% from last month"
+                  trend="up"
+                />
+              </DelayedKpi>
+            </Suspense>
+            <Suspense fallback={<KpiSkeleton />}>
+              <DelayedKpi delayMs={3_000}>
+                <KpiCard
+                  title="Cancelled"
+                  value={orders.filter((o) => o.status === 'cancelled').length}
+                  change="−2 from last week"
+                  trend="down"
+                />
+              </DelayedKpi>
+            </Suspense>
           </div>
 
           {/* table header + filter */}
