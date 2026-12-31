@@ -6,7 +6,7 @@ export const IncidentStatus = z.enum(['open', 'investigating', 'resolved']);
 export const IncidentSchema = z.object({
   id: z.string().uuid(),
   orgId: z.string().uuid(),
-  title: z.string().min(3).max(120),
+  title: z.string().min(3, 'Title must be at least 3 characters long').max(120),
   description: z.string().max(2000).optional(),
   severity: IncidentSeverity,
   status: IncidentStatus,
